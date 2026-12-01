@@ -73,6 +73,18 @@ schema:
       description: Ensure order_total is non-negative
       query: SELECT COUNT(*) FROM orders_v2.orders WHERE order_total < 0;
       mustBe: 0
+  - name: customer_id
+    description: "Customer ID, deprecated in favor of customer_email_address"
+    deprecated: true
+    physicalType: text
+    logicalType: string
+    quality:
+    - type: text
+      description: Must be a non-empty alphanumeric identifier
+    - type: sql
+      description: Ensure customer_id is not empty
+      query: SELECT COUNT(*) FROM orders_v2.orders WHERE customer_id IS NULL OR customer_id = '';
+      mustBe: 0
   - name: customer_email_address
     physicalType: text
     logicalType: string
