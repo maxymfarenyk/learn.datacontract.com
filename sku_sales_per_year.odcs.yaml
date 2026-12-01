@@ -55,7 +55,7 @@ schema:
       - name: "total_quantity"
         logicalType: "integer"
         description: "Total units bought"
-        physicalType: "integer"
+        physicalType: "BIGINT"
         transformLogic: "SUM(line_items.quantity)"
         semanticType: "measure"
 context:
