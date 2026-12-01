@@ -29,7 +29,7 @@ schema:
       instructions: "One row per order. Join line_items on order_id to get the purchased SKUs."
     properties:
       - name: "order_id"
-        logicalType: "text"
+        logicalType: "string"
         description: ""
         physicalType: "TEXT"
       - name: "order_timestamp"
