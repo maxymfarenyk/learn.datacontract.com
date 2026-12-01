@@ -1,0 +1,66 @@
+apiVersion: "v3.2.0"
+kind: "DataContract"
+id: "sku_sales_per_year"
+name: "SKU Sales per Year"
+version: "1.0.0"
+status: "active"
+servers:
+  - server: "postgres"
+    type: "postgres"
+    host: "localhost"
+    port: 5433
+    database: "workshop"
+    schema: "analytics"
+schema:
+  - name: "sku_sales_per_year"
+    businessName: "SKU Sales per Year"
+    logicalType: "object"
+    physicalType: "view"
+    quality:
+      - type: "sql"
+        description: "Each combination of sku and year appears only once"
+        query: |
+          SELECT COUNT(*) FROM (
+            SELECT sku, year
+            FROM analytics.sku_sales_per_year
+            GROUP BY sku, year
+            HAVING COUNT(*) > 1
+          ) AS duplicates;
+        mustBe: 0
+      - type: "sql"
+        description: "Ensure total_quantity is at least order_count"
+        query: "SELECT COUNT(*) FROM analytics.sku_sales_per_year WHERE total_quantity < order_count;"
+        mustBe: 0
+      - type: "library"
+        metric: "rowCount"
+        description: "The view is not empty"
+        mustBeGreaterThan: 0
+    properties:
+      - name: "sku"
+        logicalType: "string"
+        description: "The product SKU"
+        physicalType: "TEXT"
+        semanticType: "dimension"
+      - name: "year"
+        logicalType: "integer"
+        description: "Year of the order"
+        physicalType: "INTEGER"
+        semanticType: "dimension"
+      - name: "order_count"
+        logicalType: "integer"
+        description: "How many orders contained the SKU"
+        physicalType: "BIGINT"
+        semanticType: "measure"
+        transformLogic: "COUNT(*)"
+      - name: "total_quantity"
+        logicalType: "integer"
+        description: "Total units bought"
+        physicalType: "BIGINT"
+        transformLogic: "SUM(line_items.quantity)"
+        semanticType: "measure"
+context:
+  instructions: |
+    One row per SKU and year. Sum order_count or total_quantity across years for totals.
+  verifiedStatements:
+    - question: "Which three SKUs sold the most units in 2024?"
+      answer: "SELECT sku, total_quantity FROM analytics.sku_sales_per_year WHERE year = 2024 ORDER BY total_quantity DESC LIMIT 3;"

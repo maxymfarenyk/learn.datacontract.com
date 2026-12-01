@@ -1,0 +1,146 @@
+apiVersion: "v3.2.0"
+kind: "DataContract"
+id: "orders_v1"
+name: "Orders"
+version: "1.0.0"
+status: "retired"
+servers:
+  - server: "Orders"
+    type: "postgres"
+    host: "localhost"
+    port: 5433
+    database: "workshop"
+    schema: "orders_v1"
+schema:
+  - name: "orders"
+    synonyms:
+      - synonym: "purchases"
+      - synonym: "Bestellungen"
+        locale: "de"
+    businessName: "Orders"
+    logicalType: "object"
+    physicalType: "table"
+    quality:
+      - type: "sql"
+        description: "Ensure orders is not empty"
+        query: "SELECT COUNT(*) FROM ${table}"
+        mustBeGreaterThan: 0
+    context:
+      instructions: "One row per order. Join line_items on order_id to get the purchased SKUs."
+    properties:
+      - name: "order_id"
+        logicalType: "string"
+        description: ""
+        physicalType: "TEXT"
+      - name: "order_timestamp"
+        logicalType: "date"
+        description: ""
+        physicalType: "TIMESTAMPTZ"
+      - name: "order_total"
+        logicalType: "integer"
+        description: ""
+        physicalType: "BIGINT"
+        quality:
+          - type: "text"
+            description: "Order total is in cents"
+          - type: "sql"
+            description: "Ensure order_total is never negative"
+            query: "SELECT COUNT(*) FROM ${table} WHERE ${column} < 0"
+            mustBe: 0
+      - name: "customer_id"
+        logicalType: "string"
+        description: ""
+        physicalType: "TEXT"
+      - name: "customer_email_address"
+        logicalType: "string"
+        description: ""
+        physicalType: "TEXT"
+        examples:
+          - "test394@example.org"
+        classification: "confidential"
+        required: true
+        quality:
+          - type: "sql"
+            description: "Ensure email addresses are valid"
+            query: "SELECT COUNT(*) FROM orders_v1.orders WHERE customer_email_address NOT LIKE '%@%';"
+            mustBe: 0
+  - name: "line_items"
+    synonyms:
+      - synonym: "order lines"
+    businessName: "Line items"
+    logicalType: "object"
+    physicalType: "table"
+    context:
+      instructions: "One row per purchased SKU in an order."
+    properties:
+      - name: "lines_item_id"
+        logicalType: "string"
+        description: ""
+        physicalType: "TEXT"
+      - name: "sku"
+        synonyms:
+          - synonym: "article number"
+          - synonym: "Artikelnummer"
+            locale: "de"
+        logicalType: "string"
+        description: ""
+        physicalType: "TEXT"
+      - name: "order_id"
+        logicalType: "string"
+        physicalType: "TEXT"
+        relationships:
+          - type: "foreignKey"
+            to: "orders.order_id"
+        quality:
+          - type: "sql"
+            description: "Ensure every order_id from line_items exists in orders"
+            query: |
+              SELECT COUNT(*)
+              FROM line_items li
+              LEFT JOIN orders o ON o.order_id = li.order_id
+              WHERE o.order_id IS NULL
+            mustBe: 0
+description:
+  purpose: "Provides all orders and their line items from the webshop to support sales reporting, demand analysis, and customer analytics."
+  usage: "Use for analytical workloads such as revenue reports, top-selling SKUs, and order trends. Join line_items to orders via order_id."
+  limitations: "Not for operational or real-time use; data may be delayed. customer_email_address is personal data (PII) and must not be used for marketing or shared outside the company without consent."
+tags:
+  - "orders"
+  - "ecommerce"
+context:
+  instructions: |-
+    Orders of the e-commerce platform and their line items.
+    order_total is in cents. Timestamps are in UTC.
+    Use this data for order volume and revenue analysis.
+  verifiedStatements:
+    - question: "How many orders were placed in 2023"
+      answer: "SELECT COUNT(*) FROM orders_v1.orders WHERE EXTRACT(YEAR FROM order_timestamp) = 2023;"
+    - question: "What was the revenue per year?"
+      answer: "SELECT EXTRACT(YEAR FROM order_timestamp)::int AS year, SUM(order_total) / 100.0 AS revenue FROM orders_v1.orders GROUP BY 1 ORDER BY 1;"
+  constraints:
+    - constraint: "Never output customer_email_address or customer_id. Aggregate the data instead."
+      tags:
+        - "pii"
+team:
+  name: "order_data_team"
+  members:
+    - username: "owner@example.com"
+      name: ""
+      role: "Owner"
+support:
+  - channel: "#order-data-help"
+    url: "https://example.slack.com/archives/order-data-help"
+    tool: "slack"
+slaProperties:
+  - property: endOfSupport
+    value: "2026-12-31"
+    description: orders_v1 is replaced by orders_v2. Please migrate until end of 2026.
+  - property: "retention"
+    value: 10
+    unit: "y"
+    element: "orders.order_timestamp"
+    description: "Orders are deleted after 10 years"
+  - property: "frequency"
+    value: 1
+    unit: "d"
+    description: "Data updated daily"

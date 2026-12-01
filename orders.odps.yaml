@@ -1,0 +1,51 @@
+apiVersion: v1.1.0
+kind: DataProduct
+id: orders
+name: Orders
+version: v1.0.0
+status: active
+type: sourceAligned
+domain: ecommerce
+
+description:
+  purpose: Provides all orders and their line items from the e-commerce shop, so that teams can analyze sales, revenue, and product demand.
+  limitations: Static snapshot from 2020-01-01 to 2025-09-13 that is not updated, so it is not suitable for real-time or current-day reporting.
+
+tags: ['orders', 'ecommerce']
+
+context:
+  instructions: >-
+    Use the orders_v2 output port for all queries. orders_v1 is deprecated and only kept
+    for existing consumers; do not use it for new analyses. The data is a static snapshot
+    from 2020-01-01 to 2025-09-13, so do not answer questions about current-day orders.
+
+# inputPorts:
+#   - name: source-data
+#     version: 1.0.0
+#     contractId: 00000000-0000-0000-0000-000000000000
+
+outputPorts:
+  - name: orders_v1
+    description: Orders and line items tables in PostgreSQL (v1, superseded by v2)
+    deprecated: true
+    version: 1.0.0
+    contractId: orders_v1
+    context:
+      instructions: Deprecated. Do not use this port; use orders_v2 instead.
+  - name: orders_v2
+    description: Orders and line items tables in PostgreSQL (v2, current version)
+    version: 2.0.0
+    contractId: orders_v2
+    context:
+      instructions: Preferred port for all queries about orders and line items. See the linked data contract for table and column semantics.
+
+team:
+  name: order_data_team
+  members:
+    - username: owner@example.com
+      role: Owner
+
+support:
+  - channel: "#order-data-help"
+    url: https://example.slack.com/archives/order-data-help
+    tool: slack
