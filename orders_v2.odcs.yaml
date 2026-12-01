@@ -74,6 +74,7 @@ schema:
       query: SELECT COUNT(*) FROM orders_v2.orders WHERE order_total < 0;
       mustBe: 0
   - name: customer_id
+    description: "Customer ID, deprecated in favor of customer_email_address"
     deprecated: true
     physicalType: text
     logicalType: string
