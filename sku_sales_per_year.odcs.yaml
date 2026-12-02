@@ -37,8 +37,10 @@ schema:
         mustBeGreaterThan: 0
     properties:
       - name: "sku"
+        authoritativeDefinitions:
+          - type: semantics
+            url: https://learn.datacontract.com/ontology/ecommerce#sku
         logicalType: "string"
-        description: "The product SKU"
         physicalType: "TEXT"
         semanticType: "dimension"
       - name: "year"
@@ -64,3 +66,22 @@ context:
   verifiedStatements:
     - question: "Which three SKUs sold the most units in 2024?"
       answer: "SELECT sku, total_quantity FROM analytics.sku_sales_per_year WHERE year = 2024 ORDER BY total_quantity DESC LIMIT 3;"
+team:
+  name: "purchasing_analytics_team"
+  members:
+    - username: "owner@example.com"
+      role: "Owner"
+support:
+  - channel: "#purchasing-analytics-help"
+    url: "https://example.slack.com/archives/purchasing-analytics-help"
+    tool: "slack"
+slaProperties:
+  - property: "retention"
+    value: 10
+    unit: "y"
+    element: "orders.order_timestamp"
+    description: "Orders are deleted after 10 years"
+  - property: "frequency"
+    value: 1
+    unit: "d"
+    description: "Data updated daily"
