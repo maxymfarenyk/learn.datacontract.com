@@ -43,7 +43,7 @@ jobs:
           docker compose exec -T postgres psql -U workshop -d workshop -v ON_ERROR_STOP=1 < sql/sku_sales_per_year.sql
 
       - name: Test data contracts
-        run: datacontract ci *.odcs.yaml
+        run: datacontract ci --no-inline-references *.odcs.yaml
   breaking-changes:
     name: Breaking changes
     if: github.event_name == 'pull_request'

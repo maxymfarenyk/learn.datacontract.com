@@ -31,6 +31,9 @@ servers:
   schema: orders_v2
 schema:
 - name: orders
+  authoritativeDefinitions:
+  - type: semantics
+    url: https://learn.datacontract.com/ontology/ecommerce#Order
   synonyms:
   - synonym: purchases
   - synonym: Bestellungen
@@ -42,6 +45,9 @@ schema:
   physicalName: orders
   properties:
   - name: order_id
+    authoritativeDefinitions:
+    - type: semantics
+      url: https://learn.datacontract.com/ontology/ecommerce#orderId
     physicalType: text
     logicalType: string
     required: true
@@ -64,6 +70,9 @@ schema:
       query: SELECT COUNT(*) FROM orders_v2.orders WHERE order_timestamp > CURRENT_TIMESTAMP;
       mustBe: 0
   - name: order_total
+    authoritativeDefinitions:
+    - type: semantics
+      url: https://learn.datacontract.com/ontology/ecommerce#orderTotal
     physicalType: bigint
     logicalType: integer
     quality:
@@ -140,6 +149,9 @@ schema:
     - type: foreignKey
       to: orders.order_id
   - name: sku
+    authoritativeDefinitions:
+    - type: semantics
+      url: https://learn.datacontract.com/ontology/ecommerce#sku
     synonyms:
     - synonym: article number
     - synonym: Artikelnummer

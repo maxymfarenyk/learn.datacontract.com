@@ -13,6 +13,9 @@ servers:
     schema: "orders_v1"
 schema:
   - name: "orders"
+    authoritativeDefinitions:
+      - type: semantics
+        url: https://learn.datacontract.com/ontology/ecommerce#Order
     synonyms:
       - synonym: "purchases"
       - synonym: "Bestellungen"
@@ -29,16 +32,20 @@ schema:
       instructions: "One row per order. Join line_items on order_id to get the purchased SKUs."
     properties:
       - name: "order_id"
+        authoritativeDefinitions:
+          - type: semantics
+            url: https://learn.datacontract.com/ontology/ecommerce#orderId
         logicalType: "string"
-        description: ""
         physicalType: "TEXT"
       - name: "order_timestamp"
         logicalType: "date"
         description: ""
         physicalType: "TIMESTAMPTZ"
       - name: "order_total"
+        authoritativeDefinitions:
+          - type: semantics
+            url: https://learn.datacontract.com/ontology/ecommerce#orderTotal
         logicalType: "integer"
-        description: ""
         physicalType: "BIGINT"
         quality:
           - type: "text"
@@ -78,12 +85,14 @@ schema:
         description: ""
         physicalType: "TEXT"
       - name: "sku"
+        authoritativeDefinitions:
+          - type: semantics
+            url: https://learn.datacontract.com/ontology/ecommerce#sku
         synonyms:
           - synonym: "article number"
           - synonym: "Artikelnummer"
             locale: "de"
         logicalType: "string"
-        description: ""
         physicalType: "TEXT"
       - name: "order_id"
         logicalType: "string"
